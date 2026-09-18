@@ -17,3 +17,15 @@ def tiles(image, columns, rows):
     for y in range(0, image.height, height):
         for x in range(0, image.width, width):
             yield image.crop((x, y, x + width, y + height)).convert("RGBA")
+
+
+def trim(tile, cutoff=1):
+    if not 1 <= cutoff <= 255:
+        raise ValueError("alpha cutoff must be in 1..255")
+    alpha = tile.getchannel("A")
+    rect = alpha.point(lambda n: 255 if n >= cutoff else 0).getbbox()
+    if rect is None:
+        return None
+    cropped = tile.crop(rect)
+    cropped.putalpha(cropped.getchannel("A").point(lambda n: n if n >= cutoff else 0))
+    return rect, cropped
