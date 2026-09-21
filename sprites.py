@@ -29,3 +29,11 @@ def trim(tile, cutoff=1):
     cropped = tile.crop(rect)
     cropped.putalpha(cropped.getchannel("A").point(lambda n: n if n >= cutoff else 0))
     return rect, cropped
+
+
+def anchor(crop):
+    row = crop.getchannel("A").crop((0, crop.height - 1, crop.width, crop.height))
+    bounds = row.getbbox()
+    if not bounds:
+        raise ValueError("expected a trimmed sprite")
+    return (bounds[0] + bounds[2] - 1) // 2, crop.height - 1
