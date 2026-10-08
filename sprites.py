@@ -37,3 +37,23 @@ def anchor(crop):
     if not bounds:
         raise ValueError("expected a trimmed sprite")
     return (bounds[0] + bounds[2] - 1) // 2, crop.height - 1
+
+
+@dataclass(frozen=True)
+class Canvas:
+    width: int
+    height: int
+    pivot: tuple[int, int]
+
+
+def layout(crops, padding=1):
+    if padding < 0:
+        raise ValueError("padding cannot be negative")
+    sizes = [(anchor(im)[0], im.width, im.height) for im in crops if im is not None]
+    if not sizes:
+        raise ValueError("the whole sheet is transparent")
+    left = max(x for x, _, _ in sizes)
+    right = max(w - x for x, w, _ in sizes)
+    height = max(h for _, _, h in sizes)
+    return Canvas(left + right + padding * 2, height + padding * 2,
+                  (left + padding, height - 1 + padding))
