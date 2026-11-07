@@ -57,3 +57,11 @@ def layout(crops, padding=1):
     height = max(h for _, _, h in sizes)
     return Canvas(left + right + padding * 2, height + padding * 2,
                   (left + padding, height - 1 + padding))
+
+
+def place(crop, canvas):
+    image = Image.new("RGBA", (canvas.width, canvas.height))
+    if crop is not None:
+        x, y = anchor(crop)
+        image.paste(crop, (canvas.pivot[0] - x, canvas.pivot[1] - y))
+    return image
