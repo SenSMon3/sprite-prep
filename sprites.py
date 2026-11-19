@@ -92,3 +92,23 @@ def reduce_colors(frames, colors):
                 position += 3
         out.append(Image.frombytes("RGBA", frame.size, bytes(pixels)))
     return out
+
+
+def prepare(image, columns, rows, padding=1, cutoff=1, colors=None):
+    parts = [trim(tile, cutoff) for tile in tiles(image, columns, rows)]
+    crops = [part[1] if part else None for part in parts]
+    canvas = layout(crops, padding)
+    w, h = canvas.width, canvas.height
+    if w * h * columns * rows > 16_000_000:
+        raise ValueError("output sheet is too large")
+    frames = [place(crop, canvas) for crop in crops]
+    if colors is not None:
+        frames = reduce_colors(frames, colors)
+    result = Image.new("RGBA", (w * columns, h * rows))
+    rects = []
+    for i, frame in enumerate(frames):
+        x, y = (i % columns) * w, (i // columns) * h
+        result.paste(frame, (x, y))
+        rects.append({"index": i, "xywh": [x, y, w, h],
+                      "source_box": list(parts[i][0]) if parts[i] else None})
+    return result, {"cell": [w, h], "pivot": list(canvas.pivot), "frames": rects}
