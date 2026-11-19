@@ -65,3 +65,30 @@ def place(crop, canvas):
         x, y = anchor(crop)
         image.paste(crop, (canvas.pivot[0] - x, canvas.pivot[1] - y))
     return image
+
+
+def reduce_colors(frames, colors):
+    if not 1 <= colors <= 256:
+        raise ValueError("color count must be in 1..256")
+    # One strip, one palette. Keep alpha out of the RGB distance calculation.
+    points = bytearray()
+    for frame in frames:
+        rgba = frame.tobytes()
+        for i in range(0, len(rgba), 4):
+            if rgba[i + 3]:
+                points.extend(rgba[i : i + 3])
+    if not points:
+        return [frame.copy() for frame in frames]
+    strip = Image.frombytes("RGB", (len(points) // 3, 1), bytes(points))
+    reduced = strip.quantize(colors=colors, dither=Image.Dither.NONE).convert("RGB")
+    rgb = reduced.tobytes()
+    position = 0
+    out = []
+    for frame in frames:
+        pixels = bytearray(frame.tobytes())
+        for i in range(0, len(pixels), 4):
+            if pixels[i + 3]:
+                pixels[i : i + 3] = rgb[position : position + 3]
+                position += 3
+        out.append(Image.frombytes("RGBA", frame.size, bytes(pixels)))
+    return out
