@@ -130,3 +130,25 @@ def demo():
         if i == 3:
             draw.rectangle((x - 1, top - 5, x + 1, top - 3), fill="#ef6c68")
     return sheet
+
+
+def comparison(before, after, manifest, columns, scale=8):
+    width = max(before.width, after.width)
+    result = Image.new("RGBA", (width + 4, before.height + after.height + 7), "#152337")
+    left = 2 + (width - before.width) // 2
+    aligned = 2 + (width - after.width) // 2
+    result.alpha_composite(before, (left, 1))
+    offset = before.height + 5
+    result.alpha_composite(after, (aligned, offset))
+    draw = ImageDraw.Draw(result)
+    _, ch = manifest["cell"]
+    for i, tile in enumerate(tiles(before, columns, after.height // ch)):
+        rect = tile.getchannel("A").getbbox()
+        if rect:
+            x = i % columns * tile.width + left
+            y = i // columns * tile.height + 1 + rect[3]
+            draw.line((x + 1, y, x + tile.width - 2, y), fill="#d28363")
+    for i in range(after.height // ch):
+        y = offset + i * ch + manifest["pivot"][1] + 1
+        draw.line((aligned, y, aligned + after.width - 1, y), fill="#68ceb7")
+    return result.resize((result.width * scale, result.height * scale), Image.Resampling.NEAREST)
