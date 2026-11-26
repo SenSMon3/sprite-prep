@@ -112,3 +112,21 @@ def prepare(image, columns, rows, padding=1, cutoff=1, colors=None):
         rects.append({"index": i, "xywh": [x, y, w, h],
                       "source_box": list(parts[i][0]) if parts[i] else None})
     return result, {"cell": [w, h], "pivot": list(canvas.pivot), "frames": rects}
+
+
+def demo():
+    sheet = Image.new("RGBA", (80, 20))
+    draw = ImageDraw.Draw(sheet)
+    for i, (root, y) in enumerate(((7, 16), (9, 12), (11, 18), (8, 15))):
+        x = i * 20 + root
+        top = y - 4 - 2 * i
+        draw.rectangle((x - 2, y - 2, x + 2, y), fill="#b7623c")
+        draw.rectangle((x - 3, y - 3, x + 3, y - 2), fill="#eeaa69")
+        draw.line((x, y - 4, x, top), fill="#28604c")
+        for side in (1, -1):
+            a = top - (1 if side == 1 else 0)
+            draw.polygon([(x, a), (x + side * 4, a), (x + side * 5, a - 3),
+                          (x + side * 2, a - 3)], fill="#439b63" if side == 1 else "#85bd54")
+        if i == 3:
+            draw.rectangle((x - 1, top - 5, x + 1, top - 3), fill="#ef6c68")
+    return sheet
