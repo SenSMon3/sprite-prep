@@ -152,3 +152,12 @@ def comparison(before, after, manifest, columns, scale=8):
         y = offset + i * ch + manifest["pivot"][1] + 1
         draw.line((aligned, y, aligned + after.width - 1, y), fill="#68ceb7")
     return result.resize((result.width * scale, result.height * scale), Image.Resampling.NEAREST)
+
+
+def save(folder, result, manifest, preview):
+    folder.mkdir(parents=True, exist_ok=False)
+    result.save(folder / "sheet.png")
+    preview.save(folder / "compare.png")
+    (folder / "frames.json").write_text(
+        json.dumps(manifest, indent=2) + "\n", encoding="utf8"
+    )
