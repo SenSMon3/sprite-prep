@@ -161,3 +161,41 @@ def save(folder, result, manifest, preview):
     (folder / "frames.json").write_text(
         json.dumps(manifest, indent=2) + "\n", encoding="utf8"
     )
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("--demo", action="store_true")
+    source.add_argument("--sheet", type=Path)
+    parser.add_argument("--cols", type=int, default=4)
+    parser.add_argument("--rows", type=int, default=1)
+    parser.add_argument("--colors", type=int)
+    parser.add_argument("--cutoff", type=int, default=1)
+    parser.add_argument("--pad", type=int, default=1)
+    parser.add_argument("-o", "--out", required=True, type=Path)
+    a = parser.parse_args(argv)
+    try:
+        if a.demo:
+            image = demo()
+        else:
+            with Image.open(a.sheet) as im:
+                if im.width * im.height > 4_000_000:
+                    raise ValueError("expected a small sprite sheet")
+                image = im.convert("RGBA")
+        if min(a.rows, a.cols) < 1 or a.rows * a.cols > 4096:
+            raise ValueError("expected 1 to 4096 cells")
+        result, info = prepare(image, a.cols, a.rows, a.pad, a.cutoff, a.colors)
+        scale = max(1, min(12, 1280 // max(image.width, result.width, image.height + result.height)))
+        pixels = (max(image.width, result.width) + 4) * (image.height + result.height + 7)
+        if pixels * scale**2 > 20_000_000:
+            raise ValueError("preview would be too large")
+        preview = comparison(image, result, info, a.cols, scale)
+        save(a.out, result, info, preview)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    print(f"{len(info['frames'])} frames · {info['cell']} · pivot {info['pivot']}")
+
+
+if __name__ == "__main__":
+    main()
