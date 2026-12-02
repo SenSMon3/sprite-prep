@@ -21,3 +21,13 @@ def test_pivot():
         x, y = s.anchor(crop)
         assert [x + rect[0], y + rect[1]] == info["pivot"]
         assert s.trim(old)[1].tobytes() == crop.tobytes()
+
+
+def test_asymmetric():
+    tile = Image.new("RGBA", (18, 4))
+    for x, y in [(0, 0), (8, 3), (9, 3), (17, 0)]:
+        tile.putpixel((x, y), (12, 34, 56, 128))
+    output, info = s.prepare(tile, 2, 1, padding=0)
+    assert info["cell"] == [17, 4]
+    assert info["pivot"] == [8, 3]
+    assert output.getchannel("A").histogram()[128] == 4
