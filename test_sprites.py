@@ -31,3 +31,12 @@ def test_asymmetric():
     assert info["cell"] == [17, 4]
     assert info["pivot"] == [8, 3]
     assert output.getchannel("A").histogram()[128] == 4
+
+
+def test_empty_tile():
+    im = Image.new("RGBA", (3, 1))
+    im.putpixel((2, 0), (0, 0, 255, 255))
+    _, info = s.prepare(im, 3, 1)
+    assert [c["source_box"] for c in info["frames"]] == [None, None, [0, 0, 1, 1]]
+    with pytest.raises(ValueError, match="transparent"):
+        s.prepare(Image.new("RGBA", (4, 1)), 4, 1)
