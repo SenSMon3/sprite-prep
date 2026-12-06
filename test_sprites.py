@@ -40,3 +40,11 @@ def test_empty_tile():
     assert [c["source_box"] for c in info["frames"]] == [None, None, [0, 0, 1, 1]]
     with pytest.raises(ValueError, match="transparent"):
         s.prepare(Image.new("RGBA", (4, 1)), 4, 1)
+
+
+def test_cutoff():
+    sprite = Image.new("RGBA", (3, 1))
+    sprite.putdata([(1, 2, 3, a) for a in (14, 15, 16)])
+    assert s.trim(sprite, 15)[0] == (1, 0, 3, 1)
+    with pytest.raises(ValueError):
+        s.trim(sprite, 0)
