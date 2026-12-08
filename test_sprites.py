@@ -48,3 +48,14 @@ def test_cutoff():
     assert s.trim(sprite, 15)[0] == (1, 0, 3, 1)
     with pytest.raises(ValueError):
         s.trim(sprite, 0)
+
+
+def test_shared_palette():
+    src = s.demo()
+    src.putpixel((7, 16), (12, 34, 56, 120))
+    original, _ = s.prepare(src, 4, 1)
+    reduced, _ = s.prepare(src, 4, 1, colors=3)
+    assert original.getchannel("A").tobytes() == reduced.getchannel("A").tobytes()
+    assert len({color[:3] for _, color in reduced.getcolors() if color[3]}) <= 3
+    with pytest.raises(ValueError):
+        s.prepare(src, 4, 1, colors=0)
