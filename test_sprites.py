@@ -59,3 +59,14 @@ def test_shared_palette():
     assert len({color[:3] for _, color in reduced.getcolors() if color[3]}) <= 3
     with pytest.raises(ValueError):
         s.prepare(src, 4, 1, colors=0)
+
+
+def test_demo_cli(tmp_path):
+    output = tmp_path / "sprites"
+    args = ["--demo", "-o", str(output)]
+    s.main(args)
+    payload = json.loads((output / "frames.json").read_text())
+    with Image.open(output / "sheet.png") as f:
+        assert f.size == (payload["cell"][0] * 4, payload["cell"][1])
+    with pytest.raises(SystemExit):
+        s.main(args)
